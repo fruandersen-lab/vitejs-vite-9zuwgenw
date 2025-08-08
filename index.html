@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vite + React + TS</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+Ferdig StackBlitz-klar React-kode for PAX Prisjakt-spillet
+// Lim dette inn i App.jsx i et nytt React-prosjekt på https://stackblitz.com → Create React → App.jsx
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+const DEFAULT_PRICES = {
+  brev_0_20_a_innland: 25,
+  brev_21_50_a_innland: 31,
+  brev_51_100_a_innland: 38,
+  brev_101_350_a_innland: 56,
+  brev_351_1000_a_innland: 91,
+  brev_1001_2000_a_innland: 127,
+  norgespakke_liten_digital_posten: 73,
+  norgespakke_stor_10_skranke: 177,
+  norgespakke_stor_25_skranke: 293,
+  norgespakke_stor_35_skranke: 377,
+  rek_innland_sma: 257,
+  rek_innland_stor: 315,
+  rek_innland_maxi: 431,
+  handlingstillegg: 196,
+};
+
+function loadPrices() {
+  try {
+    const v = JSON.parse(localStorage.getItem("pax_prices"));
+    return v && typeof v === "object" ? v : { ...DEFAULT_PRICES };
+  } catch {
+    return { ...DEFAULT_PRICES };
+  }
+}
+function savePrices(p) {
+  try {
+    localStorage.setItem("pax_prices", JSON.stringify(p));
+  } catch {}
+}
+
+function buildQuestions(p) {
+  return [
+    { q: "Brev 0–20 g (A-innland)", correct: p.brev_0_20_a_innland, options: shuffle([p.brev_0_20_a_innland, p.brev_0_20_a_innland - 2, p.brev_0_20_a_innland + 3, p.brev_0_20_a_innland + 10]) },
+    { q: "Brev 21–50 g (A-innland)", correct: p.brev_21_50_a_innland, options: shuffle([p.brev_21_50_a_innland, p.brev_21_50_a_innland - 2, p.brev_21_50_a_innland + 3, p.brev_21_50_a_innland + 10]) },
+    { q: "Brev 51–100 g (A-innland)", correct: p.brev_51_100_a_innland, options: shuffle([p.brev_51_100_a_innland, p.brev_51_100_a_innland - 3, p.brev_51_100_a_innland + 3, p.brev_51_100_a_innland + 7]) },
+    { q: "Brev 101–350 g (A-innland)", correct: p.brev_101_350_a_innland, options: shuffle([p.brev_101_350_a_innland, p.brev_101_350_a_innland - 3, p.brev_101_350_a_innland + 5, p.brev_101_350_a_innland + 9]) },
+    { q: "Brev 351–1000 g (A-innland)", correct: p.brev_351_1000_a_innland, options: shuffle([p.brev_351_1000_a_innland, p.brev_351_1000_a_innland - 5, p.brev_351_1000_a_innland + 5, p.brev_351_1000_a_innland + 10]) },
+    { q: "Brev 1001–2000 g (A-innland)", correct: p.brev_1001_2000_a_innland, options: shuffle([p.brev_1001_2000_a_innland, p.brev_1001_2000_a_innland - 5, p.brev_1001_2000_a_innland + 5, p.brev_1001_2000_a_innland + 15]) },
+    { q: "Norgespakke™ liten – digital (innlevering på Posten)", correct: p.norgespakke_liten_digital_posten, options: shuffle([p.norgespakke_liten_digital_posten, p.norgespakke_liten_digital_posten - 6, p.norgespakke_liten_digital_posten + 9, p.norgespakke_liten_digital_posten + 19]) },
+    { q: "Norgespakke™ stor – opptil 10 kg (skranke)", correct: p.norgespakke_stor_10_skranke, options: shuffle([p.norgespakke_stor_10_skranke, p.norgespakke_stor_10_skranke - 12, p.norgespakke_stor_10_skranke + 20, p.norgespakke_stor_10_skranke + 40]) },
+    { q: "Norgespakke™ stor – opptil 25 kg (skranke)", correct: p.norgespakke_stor_25_skranke, options: shuffle([p.norgespakke_stor_25_skranke, p.norgespakke_stor_25_skranke - 20, p.norgespakke_stor_25_skranke + 22, p.norgespakke_stor_25_skranke + 40]) },
+    { q: "Norgespakke™ stor – opptil 35 kg (skranke)", correct: p.norgespakke_stor_35_skranke, options: shuffle([p.norgespakke_stor_35_skranke, p.norgespakke_stor_35_skranke - 25, p.norgespakke_stor_35_skranke + 20, p.norgespakke_stor_35_skranke + 50]) },
+    { q: "REK innland – liten (≤2 cm, ≤B5)", correct: p.rek_innland_sma, options: shuffle([p.rek_innland_sma, p.rek_innland_sma - 20, p.rek_innland_sma + 20, p.rek_innland_sma + 40]) },
+    { q: "REK innland – stor (≤2 cm, ≤B4)", correct: p.rek_innland_stor, options: shuffle([p.rek_innland_stor, p.rek_innland_stor - 20, p.rek_innland_stor + 20, p.rek_innland_stor + 40]) },
+    { q: "REK innland – maxi (>2 cm eller >B4)", correct: p.rek_innland_maxi, options: shuffle([p.rek_innland_maxi, p.rek_innland_maxi - 20, p.rek_innland_maxi + 20, p.rek_innland_maxi + 60]) },
+    { q: "Håndteringstillegg (rull/uten emballasje/oversize)", correct: p.handlingstillegg, options: shuffle([p.handlingstillegg, p.handlingstillegg - 20, p.handlingstillegg + 20, p.handlingstillegg + 40]) },
+  ];
+}
+
+export default function App() {
+  const [started, setStarted] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [feedback, setFeedback] = useState("");
+  const [options, setOptions] = useState([]);
+  const [prices, setPrices] = useState(loadPrices());
+  const [edit, setEdit] = useState(false);
+  const [high, setHigh] = useState(() => {
+    try { return Number(localStorage.getItem("pax_prisjakt_high")) || 0; } catch { return 0; }
+  });
+  const timerRef = useRef(null);
+
+  const QUESTIONS = useMemo(() => buildQuestions(prices), [prices]);
+  const current = useMemo(() => QUESTIONS[questionIndex % QUESTIONS.length], [questionIndex, QUESTIONS]);
+
+  useEffect(() => { setOptions(current.options); }, [current]);
+  useEffect(() => { if (!started) return; timerRef.current = setInterval(() => setTimeLeft(t => t - 1), 1000); return () => clearInterval(timerRef.current); }, [started]);
+  useEffect(() => { if (timeLeft <= 0) { setStarted(false); setFeedback("⏱️ Tiden er ute!"); try { if (score > high) { localStorage.setItem("pax_prisjakt_high", String(score)); setHigh(score); } } catch {} } }, [timeLeft, score, high]);
+
+  function startGame() { setScore(0); setStreak(0); setQuestionIndex(0); setTimeLeft(30); setFeedback(""); setStarted(true); }
+  function choose(opt) { if (!started) return; if (opt === current.correct) { const bonus = streak >= 2 ? 2 : 1; setScore(s => s + bonus); setStreak(s => s + 1); setFeedback(bonus === 2 ? "✅ Riktig (+2 kombo)" : "✅ Riktig (+1)"); } else { setStreak(0); setFeedback(`❌ Feil – riktig er ${current.correct} kr`); } setQuestionIndex(i => i + 1); }
+  function updatePrice(key, val) { const n = Number(val); setPrices(p => { const np = { ...p, [key]: isNaN(n) ? p[key] : n }; savePrices(np); return np; }); }
+
+  return (
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:"linear-gradient(#FFFAE6,#fff)",padding:24}}>
+      <div style={{width:"100%",maxWidth:760,background:"#fff",borderRadius:16,boxShadow:"0 6px 20px rgba(0,0,0,0.08)",border:"1px solid #eee",padding:24}}>
+        <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <h1 style={{fontSize:20,fontWeight:800,color:"#cc0000"}}>PAX – Prisjakt</h1>
+          <div style={{display:"flex",gap:8,fontSize:14}}>
+            <button onClick={()=>setEdit(e=>!e)} style={{padding:"4px 10px",borderRadius:999,border:'1px solid #eee',background:edit?'#fde68a':'#f3f4f6'}}>✏️ Rediger priser</button>
+            <span style={{padding:"4px 10px",borderRadius:999,background:"#f3f4f6"}}>⏱️ {timeLeft}s</span>
+            <span style={{padding:"4px 10px",borderRadius:999,background:"#eaf7ea"}}>Poeng: {score}</span>
+            <span style={{padding:"4px 10px",borderRadius:999,background:"#eaf2ff"}}>Rekord: {high}</span>
+          </div>
+        </header>
+        {edit && (
+          <div style={{border:'1px solid #eee',borderRadius:12,padding:12,marginBottom:16}}>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
+              {Object.keys(prices).map(key => (
+                <label key={key}>{key}<input type="number" value={prices[key]} onChange={e=>updatePrice(key,e.target.value)} style={{width:'100%',padding:8,border:'1px solid #e5e7eb',borderRadius:8}}/></label>
+              ))}
+            </div>
+            <p style={{marginTop:8,fontSize:12,color:'#6b7280'}}>Prisene lagres i nettleseren din (localStorage). Trykk ✏️ igjen for å skjule.</p>
+          </div>
+        )}
+        {!started ? (
+          <div style={{textAlign:"center"}}>
+            <p style={{color:"#374151",marginBottom:12}}>Klikk riktig pris for produktet. 30 sekunder. Kombo gir bonuspoeng.</p>
+            <button onClick={startGame} style={{background:"#cc0000",color:"#fff",borderRadius:12,padding:"10px 16px",border:0,cursor:"pointer"}}>Start spillet</button>
+            {feedback && <p style={{fontSize:14,color:"#6b7280",marginTop:8}}>{feedback}</p>}
+          </div>
+        ) : (
+          <div>
+            <p style={{color:"#111827",fontSize:18,fontWeight:700}}>{current.q}</p>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:16}}>
+              {options.map((opt,i)=>(<button key={i} onClick={()=>choose(opt)} style={{border:"1px solid #e5e7eb",borderRadius:12,padding:12,cursor:"pointer"}}>{opt} kr</button>))}
+            </div>
+            {feedback && <p style={{marginTop:12,fontSize:14}}>{feedback}</p>}
+          </div>
+        )}
+        <footer style={{marginTop:16,fontSize:12,color:"#6b7280"}}>Demo-verdier – oppdater prisene via ✏️ for å få korrekt trening. I fullversjon hentes priser fra konfig/API.</footer>
+      </div>
+    </div>
+  );
+}
+
